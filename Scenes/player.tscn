@@ -181,3 +181,4 @@ texture = ExtResource("3_6t5aa")
 replication_config = SubResource("SceneReplicationConfig_vgqql")
 
 [node name="AttachAnchor" parent="." unique_id=19849150 instance=ExtResource("7_3smsa")]
+scale = Vector2(2.325, 2.325)

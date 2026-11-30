@@ -8,7 +8,9 @@ const WORLD_ID := 0
 @export var relative_position: Vector2
 @export var attached_to_id: int # For multiplayer sync
 
-var active_anchor: AttachAnchor
+@onready var our_anchor = $AttachAnchor
+
+var active_anchor: AttachAnchor #TODO not needed anymore?
 var scene_root: Node2D
 
 var _anchor: Node2D # NOTE Do not use _anchor directly, use attached_to instead!
@@ -43,24 +45,22 @@ func _process(_delta: float) -> void:
 
 
 func test_if_loops_to_self(other: AttachAnchor):
-	# TODO fix
 	var character = other.get_parent() as AttachCharacter
-	print("FIRST char: ", character)
 	while character != null and character.attached_to_id != 0:
-		if character.attached_to_id == attached_to_id:
+		if character.attached_to_id == _id_of(our_anchor):
 			print("ATTACH SAFEGUARD TRIGGERED!!!")
 			return true
 		character = _find_anchor(character.attached_to_id).get_parent() as AttachCharacter
 	return false
 
-func attach(other: AttachAnchor):
+func attach(other: AttachAnchor) -> bool:
 	# Stop attach if loop
 	# TODO: we actually need to check if its a loop!!!
 	# TODO: replace with proper loop check function
 	# TODO: OR make it impossible to end up in that situation aka dont let raycast hit?
 	if test_if_loops_to_self(other):
 		# TODO: play effect?
-		return
+		return false
 
 	if active_anchor:
 		active_anchor.lose_attachment(self)
@@ -70,6 +70,7 @@ func attach(other: AttachAnchor):
 	print("newRELPOS: ", relative_position)
 	attached_to = active_anchor
 	active_anchor.receive_attachment(self)
+	return true
 
 func detach():
 	# reparent(scene_root)

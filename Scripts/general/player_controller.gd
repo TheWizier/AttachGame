@@ -149,16 +149,20 @@ class NormalState extends PlayerState:
 			player.perform_jump()
 	
 	func perform_special_move() -> bool:
-		if player.attach_ray.is_colliding():
-			player.attach((player.attach_ray.get_collider() as Node).get_parent())
-			(parent_machine.states["forced-movement"] as ForcedMovement).configure(
-					"attached",
-					0.2,
-					player.relative_position.normalized()*player.attach_distance
-			)
-			parent_machine.set_state("forced-movement")
-			return true
-		return false
+		# Check collision
+		if not player.attach_ray.is_colliding():
+			return false
+		# Try to attach
+		if not player.attach((player.attach_ray.get_collider() as Node).get_parent()):
+			return false
+		# Enter forced movement
+		(parent_machine.states["forced-movement"] as ForcedMovement).configure(
+				"attached",
+				0.2,
+				player.relative_position.normalized()*player.attach_distance
+		)
+		parent_machine.set_state("forced-movement")
+		return true
 
 
 
