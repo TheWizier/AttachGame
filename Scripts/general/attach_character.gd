@@ -42,16 +42,26 @@ func _process(_delta: float) -> void:
 	global_position = attached_to.global_position + relative_position
 
 
+func test_if_loops_to_self(other: AttachAnchor):
+	# TODO fix
+	var character = other.get_parent() as AttachCharacter
+	print("FIRST char: ", character)
+	while character != null and character.attached_to_id != 0:
+		if character.attached_to_id == attached_to_id:
+			print("ATTACH SAFEGUARD TRIGGERED!!!")
+			return true
+		character = _find_anchor(character.attached_to_id).get_parent() as AttachCharacter
+	return false
+
 func attach(other: AttachAnchor):
 	# Stop attach if loop
 	# TODO: we actually need to check if its a loop!!!
 	# TODO: replace with proper loop check function
 	# TODO: OR make it impossible to end up in that situation aka dont let raycast hit?
-	var other_parent = other.get_parent() as AttachCharacter
-	if other_parent != null and other_parent.attached_to_id == attached_to_id:
-		print("ATTACH SAFEGUARD TRIGGERED!!!")
+	if test_if_loops_to_self(other):
+		# TODO: play effect?
 		return
-	
+
 	if active_anchor:
 		active_anchor.lose_attachment(self)
 	active_anchor = other
